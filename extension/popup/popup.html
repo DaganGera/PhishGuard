@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=380">
+    <title>PhishGuard OmniGuard</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-brand">
+                <div class="shield-icon">🛡️</div>
+                <div>
+                    <h1>PhishGuard</h1>
+                    <span class="subtitle">OmniGuard Edition</span>
+                </div>
+            </div>
+            <div class="status-dot" id="statusDot" title="Backend status"></div>
+        </header>
+
+        <!-- Current Page Score -->
+        <section class="current-page" id="currentPageSection">
+            <div class="section-label">CURRENT PAGE</div>
+            <div class="page-score" id="pageScore">
+                <div class="score-ring" id="scoreRing">
+                    <svg viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="36" fill="none" stroke="#1e293b" stroke-width="6" />
+                        <circle cx="40" cy="40" r="36" fill="none" stroke="#22c55e" stroke-width="6"
+                            stroke-dasharray="226" stroke-dashoffset="226" stroke-linecap="round" id="scoreCircle"
+                            transform="rotate(-90 40 40)" />
+                    </svg>
+                    <span class="score-text" id="scoreText">—</span>
+                </div>
+                <div class="score-details">
+                    <div class="verdict" id="verdictText">Scanning...</div>
+                    <div class="page-url" id="pageUrl"></div>
+                </div>
+            </div>
+            <button class="btn btn-deep-scan" id="deepScanBtn">🔍 Deep Scan This Site</button>
+        </section>
+
+        <!-- Scan History -->
+        <section class="scan-history">
+            <div class="section-label">RECENT SCANS</div>
+            <div id="historyList" class="history-list">
+                <div class="empty-state">No scans yet</div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <a href="#" id="openDashboard" class="footer-link">📊 Open Dashboard</a>
+            <a href="#" id="openSettings" class="footer-link">⚙️ Settings</a>
+        </footer>
+    </div>
+
+    <script src="../utils/constants.js"></script>
+    <script src="../utils/api.js"></script>
+    <script src="../utils/storage.js"></script>
+    <script src="popup.js"></script>
+</body>
+
+</html>

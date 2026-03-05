@@ -1,0 +1,64 @@
+# Environment
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+.venv/
+venv/
+env/
+
+# ML Models (too large for git)
+backend/models/*.pkl
+backend/models/distilbert_phishing/
+backend/models/vishing_classifier_v1/
+!backend/models/.gitkeep
+
+# Training Data
+ml-training/data/raw/
+ml-training/data/processed/
+!ml-training/data/.gitkeep
+
+# Node.js
+node_modules/
+dashboard/dist/
+dashboard/.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker
+docker-compose.override.yml
+
+# MinIO data
+minio-data/
+
+# Logs
+*.log
+logs/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/

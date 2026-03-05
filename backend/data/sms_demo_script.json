@@ -1,0 +1,182 @@
+[
+    {
+        "id": 1,
+        "sender": "+91-98765-43210",
+        "text": "URGENT: Your SBI account will be blocked in 24hrs. Complete KYC verification now: http://sbi-kyc-verify.tk/update",
+        "expected": "phishing"
+    },
+    {
+        "id": 2,
+        "sender": "+1-555-0101",
+        "text": "Your Amazon package #AMZ-8834 has been shipped! Track delivery: https://amazon.com/track/AMZ-8834",
+        "expected": "safe"
+    },
+    {
+        "id": 3,
+        "sender": "+91-88776-65544",
+        "text": "Congratulations! You won ₹50,00,000 in Jio Lucky Draw. Claim prize: http://jio-prize-winner.ml/claim",
+        "expected": "phishing"
+    },
+    {
+        "id": 4,
+        "sender": "+1-555-0202",
+        "text": "Hi! Meeting rescheduled to 3pm tomorrow. Same conference room. See you there!",
+        "expected": "safe"
+    },
+    {
+        "id": 5,
+        "sender": "+44-7700-900123",
+        "text": "Royal Mail: Your parcel is held at depot. Pay £1.50 redelivery fee: http://royalmail-fee.ga/pay",
+        "expected": "phishing"
+    },
+    {
+        "id": 6,
+        "sender": "+91-77889-90011",
+        "text": "Dear customer, your PAN card is linked to suspicious activity. Verify at http://income-tax-verify.xyz/pan",
+        "expected": "phishing"
+    },
+    {
+        "id": 7,
+        "sender": "+1-555-0303",
+        "text": "Your Uber ride is arriving in 3 minutes. Driver: Michael, Silver Toyota Camry, plate ABC-1234",
+        "expected": "safe"
+    },
+    {
+        "id": 8,
+        "sender": "+91-99887-76655",
+        "text": "HDFC Alert: Rs.49,999 debited from A/c XX4523. Not you? Call 1800-XXX-XXXX immediately. Ref: TXN8834",
+        "expected": "safe"
+    },
+    {
+        "id": 9,
+        "sender": "+1-555-0404",
+        "text": "Netflix: Your payment method was declined. Update billing info to continue watching: http://netf1ix-billing.click/update",
+        "expected": "phishing"
+    },
+    {
+        "id": 10,
+        "sender": "+91-66554-43322",
+        "text": "Govt of India: Your Aadhaar is being misused. Block it now at http://aadhaar-block.buzz/verify or face legal action",
+        "expected": "phishing"
+    },
+    {
+        "id": 11,
+        "sender": "+1-555-0505",
+        "text": "Your OTP for Google sign-in is 847293. Don't share this code with anyone. Valid for 5 minutes.",
+        "expected": "safe"
+    },
+    {
+        "id": 12,
+        "sender": "+44-7700-900456",
+        "text": "HMRC: You are owed a tax refund of £438.20. Claim now: http://hmrc-refund.cf/claim-now",
+        "expected": "phishing"
+    },
+    {
+        "id": 13,
+        "sender": "+91-55443-32211",
+        "text": "Paytm: Cashback of ₹500 credited to your wallet. Log in to check balance: bit.ly/3xR4kL2",
+        "expected": "suspicious"
+    },
+    {
+        "id": 14,
+        "sender": "+1-555-0606",
+        "text": "Reminder: Your dentist appointment is tomorrow at 2:30 PM. Reply YES to confirm or call to reschedule.",
+        "expected": "safe"
+    },
+    {
+        "id": 15,
+        "sender": "+91-44332-21100",
+        "text": "Alert: Someone tried to access your WhatsApp. Verify your account: http://whatsapp-verify.top/secure",
+        "expected": "phishing"
+    },
+    {
+        "id": 16,
+        "sender": "+1-555-0707",
+        "text": "FedEx: Your package has been delivered to the front door. Signature captured. Tracking: 7894561230",
+        "expected": "safe"
+    },
+    {
+        "id": 17,
+        "sender": "+91-33221-10099",
+        "text": "Get instant personal loan up to ₹5 Lakh! No documents needed. Apply now: tinyurl.com/loan5lakh",
+        "expected": "suspicious"
+    },
+    {
+        "id": 18,
+        "sender": "+44-7700-900789",
+        "text": "Your Apple ID has been locked for security reasons. Unlock immediately: http://app1e-id-unlock.ga/restore",
+        "expected": "phishing"
+    },
+    {
+        "id": 19,
+        "sender": "+1-555-0808",
+        "text": "Mom: Can you pick up milk on your way home? Also need bread and eggs. Thanks!",
+        "expected": "safe"
+    },
+    {
+        "id": 20,
+        "sender": "+91-22110-09988",
+        "text": "ICICI Bank: Your credit card statement for Feb is ready. View at https://icicibank.com/statements",
+        "expected": "safe"
+    },
+    {
+        "id": 21,
+        "sender": "+1-555-0909",
+        "text": "Exclusive deal! iPhone 15 Pro for just $99! Limited stock! Order here: http://iphone-deal.link/buy",
+        "expected": "phishing"
+    },
+    {
+        "id": 22,
+        "sender": "+91-11009-98877",
+        "text": "Your Flipkart order #FK-9912 will be delivered today between 2-6 PM. Rate experience: http://flpkrt.co/rate",
+        "expected": "suspicious"
+    },
+    {
+        "id": 23,
+        "sender": "+44-7700-900012",
+        "text": "Vodafone: Your bill of £42.50 is due in 3 days. Pay at vodafone.co.uk/pay or in the My Vodafone app.",
+        "expected": "safe"
+    },
+    {
+        "id": 24,
+        "sender": "+91-99001-12233",
+        "text": "Dear user, you have been selected for free ₹10,000 gift voucher from Myntra. Claim: http://myntra-gift.xyz/win",
+        "expected": "phishing"
+    },
+    {
+        "id": 25,
+        "sender": "+1-555-1010",
+        "text": "Your Spotify subscription renews on Mar 15 for $9.99. No action needed. Manage at spotify.com/account",
+        "expected": "safe"
+    },
+    {
+        "id": 26,
+        "sender": "+91-88770-05544",
+        "text": "Police e-challan: Traffic violation recorded. Pay fine of ₹2000 within 7 days: http://echallan-pay.cf/fine",
+        "expected": "phishing"
+    },
+    {
+        "id": 27,
+        "sender": "+1-555-1111",
+        "text": "Chase: Unusual activity detected on your card ending 4523. Was it you? Reply YES or NO.",
+        "expected": "suspicious"
+    },
+    {
+        "id": 28,
+        "sender": "+91-77660-04433",
+        "text": "Electricity bill overdue! Connection will be cut today. Pay immediately: http://electricity-pay.ml/urgent",
+        "expected": "phishing"
+    },
+    {
+        "id": 29,
+        "sender": "+1-555-1212",
+        "text": "Hey! Are we still on for coffee at Starbucks at 4pm? I'll be at the one on Market Street.",
+        "expected": "safe"
+    },
+    {
+        "id": 30,
+        "sender": "+91-66550-03322",
+        "text": "RBI Alert: Your bank account is under investigation. Share Aadhaar + PAN to avoid account freeze: wa.me/919876543210",
+        "expected": "phishing"
+    }
+]

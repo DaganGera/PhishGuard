@@ -1,0 +1,59 @@
+{
+    "manifest_version": 3,
+    "name": "PhishGuard AI OmniGuard",
+    "version": "2.0.0",
+    "description": "AI-Powered Multi-Channel Cyber Threat Detection — Protect against phishing, vishing, and social engineering across all channels.",
+    "permissions": [
+        "activeTab",
+        "storage",
+        "contextMenus",
+        "scripting"
+    ],
+    "host_permissions": [
+        "http://localhost:8000/*",
+        "https://*.gmail.com/*",
+        "https://*.outlook.com/*",
+        "https://outlook.office365.com/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "utils/constants.js",
+                "utils/api.js",
+                "utils/storage.js",
+                "content/link_scanner.js",
+                "content/overlay.js"
+            ],
+            "css": [],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": [
+                "https://mail.google.com/*"
+            ],
+            "js": [
+                "content/gmail.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ],
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_icon": {
+            "16": "assets/icon16.png",
+            "48": "assets/icon48.png",
+            "128": "assets/icon128.png"
+        }
+    },
+    "icons": {
+        "16": "assets/icon16.png",
+        "48": "assets/icon48.png",
+        "128": "assets/icon128.png"
+    }
+}
