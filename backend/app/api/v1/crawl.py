@@ -3,7 +3,9 @@ PhishGuard AI OmniGuard — Deep Crawl Endpoint
 POST /crawl/site — triggers deep web crawler agent.
 """
 
+import asyncio
 import time
+from dataclasses import asdict
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Request
@@ -12,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.core.logger import get_logger
 from app.core.rate_limiter import limiter
-from app.core.security import hash_input, validate_url
+from app.core.security import hash_input, is_public_url, validate_url
 from app.db.crud import log_detection, save_crawl_report
 from app.dependencies import get_db
 from app.schemas.crawl import (
@@ -51,6 +53,14 @@ async def crawl_site(
             crawl_duration_ms=0,
         )
 
+    if not await asyncio.to_thread(is_public_url, url):
+        return CrawlReportResponse(
+            url=url,
+            threat_score=0,
+            threats_found=["URL points to a private or unresolvable address, not crawled"],
+            crawl_duration_ms=int((time.time() - start_time) * 1000),
+        )
+
     # Run URL classifier first — skip crawl if score < 30
     from app.ml.url_classifier import URLClassifier
     classifier = URLClassifier.load(settings.URL_MODEL_PATH)
@@ -76,7 +86,7 @@ async def crawl_site(
     try:
         from app.crawler.agent import CrawlerAgent
         agent = CrawlerAgent()
-        report = await agent.crawl(url, timeout_s=10)
+        report = asdict(await agent.crawl(url, timeout_s=10))
 
         js_threats = JSThreats(**report.get("js_threats", {})) if report.get("js_threats") else JSThreats()
         form_threats = FormThreats(**report.get("form_threats", {})) if report.get("form_threats") else FormThreats()

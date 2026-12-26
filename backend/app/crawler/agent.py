@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from app.core.logger import get_logger
+from app.core.security import is_public_url
 
 logger = get_logger("crawler")
 
@@ -95,6 +96,15 @@ class CrawlerAgent:
                 viewport={"width": 1280, "height": 720},
             )
             page = await context.new_page()
+
+            # Redirects and page scripts must not reach internal services either
+            async def block_private(route):
+                if await asyncio.to_thread(is_public_url, route.request.url):
+                    await route.continue_()
+                else:
+                    await route.abort()
+
+            await page.route("**/*", block_private)
 
             # Track network requests
             network_domains = set()
@@ -217,7 +227,7 @@ class CrawlerAgent:
                     if (/coinhive|cryptonight|CoinImp|wasm.*crypto/i.test(content)) {
                         hasCryptoMiner = true;
                     }
-                    if (/addEventListener.*key(down|press|up).*XMLHttpRequest|fetch/is.test(content)) {
+                    if (/addEventListener.*key(down|press|up).*(XMLHttpRequest|fetch)/is.test(content)) {
                         hasKeylogger = true;
                     }
                     if (/document\.write.*<script.*src=/i.test(content)) {
@@ -279,7 +289,14 @@ class CrawlerAgent:
         result.redirect_chain = RedirectChain()
 
         try:
-            async with httpx.AsyncClient(follow_redirects=True, timeout=5) as client:
+            async def refuse_private(request):
+                if not await asyncio.to_thread(is_public_url, str(request.url)):
+                    raise httpx.RequestError("private address refused", request=request)
+
+            async with httpx.AsyncClient(
+                follow_redirects=True, timeout=5,
+                event_hooks={"request": [refuse_private]},  # runs for every redirect too
+            ) as client:
                 resp = await client.get(url)
                 html = resp.text.lower()
 

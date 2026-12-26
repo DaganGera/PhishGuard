@@ -4,7 +4,9 @@ Input sanitization, hashing, and URL validation.
 """
 
 import hashlib
+import ipaddress
 import re
+import socket
 from urllib.parse import urlparse
 
 import bleach
@@ -70,6 +72,37 @@ def validate_url(url: str) -> bool:
         return False
 
 
+def clean_url(url: str) -> str:
+    """
+    Trim a URL and drop control characters.
+
+    Unlike sanitize_input, this does not HTML-escape: turning "&" into "&amp;"
+    would change the URL being analyzed.
+    """
+    return re.sub(r"[\x00-\x1f\x7f]", "", url or "").strip()
+
+
+def is_public_url(url: str) -> bool:
+    """
+    True if every address the URL's host resolves to is on the public internet.
+    Used to stop the crawler from reaching internal services.
+    """
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return False
+        infos = socket.getaddrinfo(parsed.hostname, parsed.port or 80, type=socket.SOCK_STREAM)
+        addresses = [ipaddress.ip_address(info[4][0].split("%")[0]) for info in infos]
+    except (ValueError, OSError):
+        return False
+    return bool(addresses) and all(a.is_global and not a.is_multicast for a in addresses)
+
+
+def contains_keyword(text: str, keyword: str) -> bool:
+    """True if the keyword (or its plural) appears as whole words, ignoring case."""
+    return re.search(rf"(?<!\w){re.escape(keyword)}s?(?!\w)", text, re.IGNORECASE) is not None
+
+
 def extract_urls(text: str) -> list[str]:
     """
     Extract all URLs from text content.
@@ -84,5 +117,6 @@ def extract_urls(text: str) -> list[str]:
         r'https?://[^\s<>"\')\]},;]+',
         re.IGNORECASE,
     )
-    urls = url_pattern.findall(text)
+    # HTML email writes "&" in links as "&amp;"
+    urls = url_pattern.findall(text.replace("&amp;", "&"))
     return [url for url in urls if validate_url(url)]
