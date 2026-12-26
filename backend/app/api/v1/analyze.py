@@ -14,7 +14,14 @@ from tldextract import extract as tld_extract
 from app.config import settings
 from app.core.logger import get_logger
 from app.core.rate_limiter import limiter
-from app.core.security import extract_urls, hash_input, sanitize_input, validate_url
+from app.core.security import (
+    clean_url,
+    contains_keyword,
+    extract_urls,
+    hash_input,
+    sanitize_input,
+    validate_url,
+)
 from app.db.crud import log_detection
 from app.dependencies import get_db
 from app.integrations.virustotal import virustotal_client
@@ -47,7 +54,7 @@ async def analyze_url(
     Combines ML prediction + VirusTotal score + WHOIS age.
     """
     start_time = time.time()
-    url = sanitize_input(body.url)
+    url = clean_url(body.url)
 
     if not validate_url(url):
         # Still return a response, not an error — let the user see the result
@@ -158,7 +165,7 @@ async def analyze_email(
     full_text = f"{subject}\n\n{email_body}"
 
     # Extract URLs from email body
-    extracted_urls = extract_urls(email_body)
+    extracted_urls = extract_urls(body.body[:50000])
 
     # Run text classifier (heuristic for now, ML models loaded in Phase 3)
     text_score = _heuristic_email_score(subject, email_body)
@@ -262,7 +269,8 @@ async def analyze_text(
     Used by WhatsApp bot and general text analysis.
     """
     start_time = time.time()
-    text = sanitize_input(body.get("text", ""))
+    raw_text = str(body.get("text") or "")[:50000]
+    text = sanitize_input(raw_text)
     channel = body.get("channel", "text")
 
     if not text:
@@ -274,7 +282,7 @@ async def analyze_text(
         }
 
     # Extract and analyze URLs
-    urls = extract_urls(text)
+    urls = extract_urls(raw_text)
     url_scores = []
     classifier = _get_url_classifier()
 
@@ -333,28 +341,28 @@ def _heuristic_email_score(subject: str, body: str) -> float:
     urgency_words = ["urgent", "immediately", "suspended", "verify now", "act now",
                      "your account", "limited time", "expires", "unauthorized"]
     for word in urgency_words:
-        if word in combined:
+        if contains_keyword(combined, word):
             score += 8
 
     # Authority impersonation
     authority_words = ["security team", "paypal", "amazon", "microsoft", "apple",
                        "bank", "irs", "police", "government"]
     for word in authority_words:
-        if word in combined:
+        if contains_keyword(combined, word):
             score += 6
 
     # Credential request
     cred_words = ["password", "ssn", "credit card", "otp", "pin", "cvv",
                   "social security", "login credential"]
     for word in cred_words:
-        if word in combined:
+        if contains_keyword(combined, word):
             score += 10
 
     # Call to action
     cta_words = ["click here", "click below", "click the link", "download",
                  "open attachment", "verify your"]
     for word in cta_words:
-        if word in combined:
+        if contains_keyword(combined, word):
             score += 5
 
     return min(score, 100)
@@ -373,7 +381,7 @@ def _heuristic_text_score(text: str) -> float:
     ]
 
     for pattern in scam_patterns:
-        if pattern in text_lower:
+        if contains_keyword(text_lower, pattern):
             score += 12
 
     if len(text) < 20:
@@ -387,13 +395,13 @@ def _generate_email_signals(subject: str, body: str, url_scores: list) -> list[s
     signals = []
     combined = f"{subject} {body}".lower()
 
-    if any(w in combined for w in ["urgent", "immediately", "act now"]):
+    if any(contains_keyword(combined, w) for w in ["urgent", "immediately", "act now"]):
         signals.append("Urgency language detected")
-    if any(w in combined for w in ["paypal", "amazon", "bank", "microsoft"]):
+    if any(contains_keyword(combined, w) for w in ["paypal", "amazon", "bank", "microsoft"]):
         signals.append("Brand impersonation detected")
-    if any(w in combined for w in ["password", "otp", "ssn", "credit card"]):
+    if any(contains_keyword(combined, w) for w in ["password", "otp", "ssn", "credit card"]):
         signals.append("Credential request detected")
-    if any(w in combined for w in ["click here", "click below"]):
+    if any(contains_keyword(combined, w) for w in ["click here", "click below"]):
         signals.append("Suspicious call-to-action")
     if any(us.verdict == "PHISHING" for us in url_scores):
         signals.append("Email contains phishing URLs")
@@ -406,15 +414,15 @@ def _generate_text_signals(text: str) -> list[str]:
     signals = []
     text_lower = text.lower()
 
-    if "otp" in text_lower or "do not share" in text_lower:
+    if contains_keyword(text_lower, "otp") or contains_keyword(text_lower, "do not share"):
         signals.append("OTP/credential request detected")
-    if "click here" in text_lower or "click the link" in text_lower:
+    if contains_keyword(text_lower, "click here") or contains_keyword(text_lower, "click the link"):
         signals.append("Suspicious link prompt")
-    if "congratulations" in text_lower or "winner" in text_lower:
+    if contains_keyword(text_lower, "congratulations") or contains_keyword(text_lower, "winner"):
         signals.append("Prize/lottery scam pattern")
-    if "kyc" in text_lower or "aadhaar" in text_lower:
+    if contains_keyword(text_lower, "kyc") or contains_keyword(text_lower, "aadhaar"):
         signals.append("Fake KYC/government scheme")
-    if "earn" in text_lower and "home" in text_lower:
+    if contains_keyword(text_lower, "earn") and contains_keyword(text_lower, "home"):
         signals.append("Work-from-home scam pattern")
 
     return signals[:5]
